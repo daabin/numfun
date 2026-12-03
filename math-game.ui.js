@@ -26,10 +26,13 @@
       screen: 'home',
       lowfx: false,
       hidden: false,
-      started: false
+      started: false,
+      degradedNotified: false,
+      debug: { lowfx: false }
     };
 
     var sess = null;
+    var sortPicked = [];
 
     /* ---------- 基础工具 ---------- */
     function clearAll() {
@@ -56,8 +59,9 @@
     }
     function saveNow() {
       var ok = store.save(app.save);
-      if (!ok || store.isDegraded()) {
-        toast(app.save && app.save.settings ? '存档不可用，本次进度仅保留在内存' : '');
+      if ((!ok || store.isDegraded()) && !app.degradedNotified) {
+        app.degradedNotified = true;
+        toast('存档不可用，本次进度仅保留在内存');
       }
     }
     function toast(text) {
@@ -319,6 +323,7 @@
     }
     function ensureQuestion() {
       if (sess.curIdx === sess.index && sess.current) return sess.current;
+      sortPicked = [];
       var q;
       if (sess.mode === 'daily') {
         q = sess.questions[sess.index];
@@ -483,7 +488,6 @@
       }
     }
 
-    var sortPicked = [];
     function sortTap(q, cardId, btn) {
       if (btn.classList.contains('locked')) return;
       var expected = q.answer;
@@ -565,7 +569,8 @@
         audio.play('fanfare');
         go('result', { stars: stars, total: sess.total, correct: sess.correctFirst, mode: 'level', levelId: id });
       } else {
-        app.save.daily = { date: sess.date, done: true, stars: stars };
+        var prevDaily = (app.save.daily && app.save.daily.date === sess.date) ? (app.save.daily.stars || 0) : 0;
+        app.save.daily = { date: sess.date, done: true, stars: Math.max(prevDaily, stars) };
         recordStats(elapsed, sess.total, sess.correctFirst);
         saveNow();
         audio.play('fanfare');
@@ -784,7 +789,7 @@
         frames++;
         if (now - last >= 1000) {
           var fps = (frames * 1000) / (now - last);
-          if (fps < 45 && app.screen === 'play') app.lowfx = true;
+          if (fps < 45 && app.screen === 'play') { app.lowfx = true; app.debug.lowfx = true; }
           frames = 0;
           last = now;
         }

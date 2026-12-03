@@ -200,7 +200,7 @@
     for (var i = 0; i < len; i++) {
       sequence.push(base[i % base.length] === 'A' ? aId : bId);
     }
-    var blankIndex = randInt(rng, 0, len - 1);
+    var blankIndex = randInt(rng, 1, len - 1);
     var answer = sequence[blankIndex];
     var distractors = [];
     for (var c = 0; c < chars.length; c++) {
@@ -219,8 +219,10 @@
 
   function genSort(rng, params) {
     var eff = effectiveMax(params.level, params.worldMax);
-    if (eff < 3) throw new Error('sort needs max >= 3');
-    var counts = pickN(rng, rangeArr(1, eff), 3);
+    // 需求 1.2#6：三张卡各含 1–5 个角色（数量互异），不随世界放宽。
+    var cap = Math.min(eff, 5);
+    if (cap < 3) throw new Error('sort needs max >= 3');
+    var counts = pickN(rng, rangeArr(1, cap), 3);
     var chars = pickN(rng, params.characters, 3);
     var cards = counts.map(function (count, idx) {
       return { id: idx, characterId: chars[idx], count: count };

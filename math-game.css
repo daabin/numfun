@@ -103,7 +103,7 @@ body {
 .play { width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.4vh, 20px); }
 .play-hud { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .dots { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
-.dot { width: 11px; height: 11px; border-radius: 50%; background: #d5dae4; transition: transform .2s, background .2s; }
+.dot { width: 11px; height: 11px; border-radius: 50%; background: #d5dae4; transition: transform .2s; }
 .dot.current { background: #9aa6bd; transform: scale(1.35); }
 .dot.done { background: var(--gold); }
 .prompt { font-size: clamp(20px, 5vw, 28px); font-weight: 800; color: #3a4250; text-align: center; }
@@ -199,7 +199,7 @@ body {
   display: flex; align-items: center; justify-content: space-between; font-size: clamp(16px, 4.2vw, 20px); font-weight: 700;
   min-height: 64px;
 }
-.switch { width: 58px; height: 32px; border-radius: 999px; background: #cfd5e0; position: relative; transition: background .2s; }
+.switch { width: 58px; height: 32px; border-radius: 999px; background: #cfd5e0; position: relative; }
 .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
 .switch.on { background: var(--green); }
 .switch.on::after { transform: translateX(26px); }

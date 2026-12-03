@@ -139,15 +139,19 @@
       }
     }
 
-    var MUSIC = {
-      calm: {
-        stepDur: 0.75,
-        notes: [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 392, 440, 523.25, 587.33, 523.25]
-      },
-      celebrate: {
-        stepDur: 0.6,
-        notes: [659.25, 783.99, 1046.5, 783.99, 880, 1046.5, 1318.5, 1046.5, 880, 987.77, 1174.66, 987.77]
+    function repeatNotes(base, times) {
+      var out = [];
+      for (var t = 0; t < times; t++) {
+        for (var i = 0; i < base.length; i++) out.push(base[i]);
       }
+      return out;
+    }
+    // 每段循环约 72s（60–90s 范围内），由短动机重复拼成，步进节拍无缝循环。
+    var CALM_MOTIF = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 392, 440, 523.25, 587.33, 523.25];
+    var CELEBRATE_MOTIF = [659.25, 783.99, 1046.5, 783.99, 880, 1046.5, 1318.5, 1046.5, 880, 987.77, 1174.66, 987.77];
+    var MUSIC = {
+      calm: { stepDur: 0.75, notes: repeatNotes(CALM_MOTIF, 8) },
+      celebrate: { stepDur: 0.6, notes: repeatNotes(CELEBRATE_MOTIF, 10) }
     };
 
     function musicStep() {

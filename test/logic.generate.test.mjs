@@ -48,18 +48,34 @@ function validate(q, eff) {
     case 'pattern': {
       assert.ok(L.PATTERN_KEYS.includes(q.pattern), 'known pattern key');
       assert.ok(q.sequence.length >= 4 && q.sequence.length <= 6, 'sequence 4..6');
-      assert.ok(q.blankIndex >= 0 && q.blankIndex < q.sequence.length);
-      assert.equal(q.answer, q.sequence[q.blankIndex], 'answer fills blank uniquely');
+      assert.ok(q.blankIndex >= 1 && q.blankIndex < q.sequence.length, 'blank is at end or middle, not first');
+      assert.equal(q.answer, q.sequence[q.blankIndex], 'answer fills the blank');
       assert.equal(q.options.length, 3);
       assert.equal(new Set(q.options).size, 3, 'pattern options distinct');
       assert.ok(q.options.includes(q.answer), 'pattern options include answer');
+      const aId = q.sequence[0];
+      const bId = q.sequence.find((x) => x !== aId);
+      assert.ok(bId !== undefined, 'sequence uses two characters');
+      const base = q.pattern === 'AB' ? ['A', 'B'] : q.pattern === 'AAB' ? ['A', 'A', 'B'] : ['A', 'B', 'B'];
+      const expectAt = (i) => (base[i % base.length] === 'A' ? aId : bId);
+      for (let i = 0; i < q.sequence.length; i++) {
+        assert.equal(q.sequence[i], expectAt(i), 'sequence follows the stated pattern');
+      }
+      for (const opt of q.options) {
+        if (opt === q.answer) continue;
+        const mutated = q.sequence.slice();
+        mutated[q.blankIndex] = opt;
+        const stillFits = mutated.every((v, i) => v === expectAt(i));
+        assert.ok(!stillFits, `distractor ${opt} must break the pattern (unique solution)`);
+      }
       break;
     }
     case 'sort': {
       assert.equal(q.cards.length, 3, 'three sort cards');
       const counts = q.cards.map((c) => c.count);
       assert.equal(new Set(counts).size, 3, 'sort counts distinct');
-      for (const c of counts) assert.ok(c >= 1 && c <= eff, 'sort count in range');
+      const cap = Math.min(eff, 5);
+      for (const c of counts) assert.ok(c >= 1 && c <= cap, `sort count ${c} in 1..${cap}`);
       const expected = q.cards.slice().sort((x, y) => x.count - y.count).map((c) => c.id);
       assert.deepEqual(q.answer, expected, 'sort answer is ascending id order');
       break;

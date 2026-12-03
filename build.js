@@ -10,6 +10,11 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 const marker = '/*__CHARACTERS_JSON__*/';
 if (!html.includes(marker)) {
+  // 已构建过（占位符已被注入的数据替换）时保持幂等，避免重复构建失败。
+  if (html.includes('id="character-data"')) {
+    console.log('角色数据已注入，跳过构建。');
+    process.exit(0);
+  }
   console.error('占位符未找到:', marker);
   process.exit(1);
 }
